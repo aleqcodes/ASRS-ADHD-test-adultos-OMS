@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoavaliação TDAH Adulto (ASRS-18)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilização para as áreas que seriam "sombreadas" no papel */
+        .shaded-option {
+            background-color: #f1f5f9;
+        }
+
+        input[type="radio"]:checked+label {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-12">
+
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Cabeçalho -->
+        <header class="bg-white rounded-2xl shadow-sm p-8 mb-8 border border-slate-200">
+            <h1 class="text-3xl font-bold text-blue-900 mb-4">TDAH: Autoavaliação para Adultos (ASRS-18)</h1>
+            <p class="text-slate-600 mb-4">
+                Este questionário é uma lista de sintomas que auxilia na identificação de sinais consistentes com o TDAH
+                em adultos.
+                <strong>Nota:</strong> Este teste é um ponto de partida e não substitui o diagnóstico médico
+                especializado.
+            </p>
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 text-sm text-blue-800 italic">
+                Instruções: Responda as perguntas abaixo marcando a frequência com que cada sintoma ocorreu nos últimos
+                meses.
+            </div>
+        </header>
+
+        <form id="quizForm" class="space-y-8">
+
+            <!-- PARTE A -->
+            <section id="section-a">
+                <div class="flex items-center mb-6">
+                    <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-bold mr-3">Parte A</span>
+                    <h2 class="text-xl font-semibold">Triagem Inicial</h2>
+                </div>
+                <div class="space-y-4" id="questions-container-a">
+                    <!-- Perguntas da Parte A inseridas via JS -->
+                </div>
+            </section>
+
+            <hr class="border-slate-200">
+
+            <!-- PARTE B -->
+            <section id="section-b">
+                <div class="flex items-center mb-6">
+                    <span class="bg-slate-600 text-white px-3 py-1 rounded-full text-sm font-bold mr-3">Parte B</span>
+                    <h2 class="text-xl font-semibold">Análise Detalhada</h2>
+                </div>
+                <div class="space-y-4" id="questions-container-b">
+                    <!-- Perguntas da Parte B inseridas via JS -->
+                </div>
+            </section>
+
+            <!-- Botão de Ação -->
+            <div class="flex justify-center pt-8">
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-xl transition-all shadow-lg transform hover:scale-105">
+                    Ver Resultado da Avaliação
+                </button>
+            </div>
+        </form>
+
+        <!-- Container de Resultado (Oculto inicialmente) -->
+        <div id="resultModal"
+            class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-8 overflow-y-auto max-h-[90vh]">
+                <div id="resultContent">
+                    <!-- Conteúdo dinâmico do resultado -->
+                </div>
+                <div class="mt-8 flex justify-center">
+                    <button onclick="closeResult()" class="text-slate-500 hover:text-slate-700 font-medium">Voltar e
+                        revisar respostas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const options = ["Nunca", "Quase nunca", "De vez em quando", "Quase sempre", "Sempre"];
+
+        // Dados das questões baseados no PDF
+        // 'shadedFrom' indica o índice a partir do qual a resposta é considerada para pontuação clínica
+        const questionsA = [
+            { id: 1, q: "Com que frequência você deixa um projeto pela metade depois de já ter feito as partes mais difíceis?", shadedFrom: 2 },
+            { id: 2, q: "Com que frequência você tem dificuldade para fazer um trabalho que exige organização?", shadedFrom: 2 },
+            { id: 3, q: "Com que frequência você tem dificuldade para lembrar de compromissos ou obrigações?", shadedFrom: 2 },
+            { id: 4, q: "Quando você precisa fazer algo que exige muita concentração, com que frequência você evita ou adia o início?", shadedFrom: 3 },
+            { id: 5, q: "Com que frequência você fica se mexendo na cadeira ou balançando as mãos ou os pés quando precisa ficar sentado(a) por muito tempo?", shadedFrom: 3 },
+            { id: 6, q: "Com que frequência você se sente ativo(a) demais e necessitando fazer coisas, como se estivesse 'com um motor ligado'?", shadedFrom: 3 }
+        ];
+
+        const questionsB = [
+            { id: 7, q: "Com que frequência você comete erros bobos por falta de atenção quando tem de trabalhar num projeto chato ou difícil?", shadedFrom: 3 },
+            { id: 8, q: "Com que frequência você tem dificuldade para manter a atenção quando está fazendo um trabalho chato ou repetitivo?", shadedFrom: 3 },
+            { id: 9, q: "Com que frequência você tem dificuldade para se concentrar no que as pessoas dizem, mesmo quando elas estão falando diretamente com você?", shadedFrom: 2 },
+            { id: 10, q: "Com que frequência você coloca as coisas fora do lugar ou tem dificuldade de encontrar as coisas em casa ou no trabalho?", shadedFrom: 3 },
+            { id: 11, q: "Com que frequência você se distrai com atividades ou barulho a sua volta?", shadedFrom: 3 },
+            { id: 12, q: "Com que frequência você se levanta da cadeira em reuniões ou em outras situações onde deveria ficar sentado(a)?", shadedFrom: 3 },
+            { id: 13, q: "Com que frequência você se sente inquieto(a) ou agitado(a)?", shadedFrom: 3 },
+            { id: 14, q: "Com que frequência você tem dificuldade para sossegar e relaxar quando tem tempo livre para você?", shadedFrom: 3 },
+            { id: 15, q: "Com que frequência você se pega falando demais em situações sociais?", shadedFrom: 3 },
+            { id: 16, q: "Quando você está conversando, com que frequência você se pega terminando as frases das pessoas antes delas?", shadedFrom: 2 },
+            { id: 17, q: "Com que frequência você tem dificuldade para esperar nas situações onde cada um tem a sua vez?", shadedFrom: 3 },
+            { id: 18, q: "Com que frequência você interrompe os outros quando eles estão ocupados?", shadedFrom: 2 }
+        ];
+
+        function renderQuestions(containerId, questions) {
+            const container = document.getElementById(containerId);
+            questions.forEach(item => {
+                const qDiv = document.createElement('div');
+                qDiv.className = "bg-white p-6 rounded-xl border border-slate-200 shadow-sm";
+
+                let html = `<p class="font-medium text-slate-800 mb-4">${item.id}. ${item.q}</p>`;
+                html += `<div class="grid grid-cols-1 sm:grid-cols-5 gap-2">`;
+
+                options.forEach((opt, idx) => {
+                    const isShaded = idx >= item.shadedFrom;
+                    const inputId = `q${item.id}_${idx}`;
+                    html += `
+                        <div class="relative">
+                            <input type="radio" name="q${item.id}" id="${inputId}" value="${idx}" class="peer hidden" required>
+                            <label for="${inputId}" class="flex items-center justify-center text-center h-full px-2 py-3 text-xs font-medium border rounded-lg cursor-pointer transition-all peer-checked:shadow-inner ${isShaded ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-100'} hover:bg-blue-50">
+                                ${opt}
+                            </label>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+                qDiv.innerHTML = html;
+                container.appendChild(qDiv);
+            });
+        }
+
+        // Inicialização
+        window.onload = () => {
+            renderQuestions('questions-container-a', questionsA);
+            renderQuestions('questions-container-b', questionsB);
+        };
+
+        // Lógica de Cálculo
+        document.getElementById('quizForm').onsubmit = (e) => {
+            e.preventDefault();
+
+            let scoreA = 0;
+            let scoreB = 0;
+            const formData = new FormData(e.target);
+
+            questionsA.forEach(q => {
+                const val = parseInt(formData.get(`q${q.id}`));
+                if (val >= q.shadedFrom) scoreA++;
+            });
+
+            questionsB.forEach(q => {
+                const val = parseInt(formData.get(`q${q.id}`));
+                if (val >= q.shadedFrom) scoreB++;
+            });
+
+            showResult(scoreA, scoreB);
+        };
+
+        function showResult(a, b) {
+            const modal = document.getElementById('resultModal');
+            const content = document.getElementById('resultContent');
+
+            const isHighProbability = a >= 4;
+
+            let statusColor = isHighProbability ? 'text-red-600' : 'text-emerald-600';
+            let statusTitle = isHighProbability ? 'Sintomas Altamente Compatíveis' : 'Sintomas Abaixo do Limite de Triagem';
+
+            content.innerHTML = `
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 rounded-full ${isHighProbability ? 'bg-red-50' : 'bg-emerald-50'} mb-4">
+                        <svg class="w-12 h-12 ${statusColor}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            ${isHighProbability ?
+                    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>' :
+                    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'}
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold ${statusColor}">${statusTitle}</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-slate-50 p-4 rounded-xl text-center">
+                        <p class="text-sm text-slate-500 uppercase font-bold tracking-wider">Parte A</p>
+                        <p class="text-3xl font-black text-slate-800">${a}/6</p>
+                        <p class="text-xs text-slate-400">pontos críticos</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl text-center">
+                        <p class="text-sm text-slate-500 uppercase font-bold tracking-wider">Parte B</p>
+                        <p class="text-3xl font-black text-slate-800">${b}/12</p>
+                        <p class="text-xs text-slate-400">detalhes adicionais</p>
+                    </div>
+                </div>
+
+                <div class="prose prose-slate max-w-none text-slate-700 space-y-4 text-sm">
+                    <p><strong>Interpretando a Parte A:</strong> Conforme o protocolo ASRS-18, se 4 ou mais marcações estiverem nas áreas de frequência crítica na Parte A, os sintomas são altamente compatíveis com um diagnóstico de TDAH em adultos.</p>
+                    
+                    ${isHighProbability ?
+                    '<p class="bg-red-50 border-l-4 border-red-200 p-4 font-medium italic">Seu resultado indica a necessidade de uma investigação mais precisa com um profissional médico especializado (psiquiatra ou neurologista).</p>' :
+                    '<p class="bg-emerald-50 border-l-4 border-emerald-200 p-4">Embora você não tenha atingido o limite da Parte A, se os sintomas marcados na Parte B causam impacto significativo em sua vida, a consulta profissional ainda é recomendada.</p>'}
+
+                    <div class="bg-slate-100 p-6 rounded-xl mt-6">
+                        <h4 class="font-bold text-slate-800 mb-2">Lembre-se dos Critérios Clínicos:</h4>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Critério B:</strong> Os sintomas devem estar presentes desde antes dos 12 anos.</li>
+                            <li><strong>Critério C:</strong> Os problemas existem em pelo menos dois contextos (ex: trabalho e família).</li>
+                            <li><strong>Critério D:</strong> Há problemas evidentes na vida diária por conta disso.</li>
+                            <li><strong>Critério E:</strong> Os sintomas não são explicados por outra condição (depressão, ansiedade, etc).</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeResult() {
+            document.getElementById('resultModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+
+</html>
